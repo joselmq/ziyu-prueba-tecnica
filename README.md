@@ -75,3 +75,21 @@ python manage.py test visitas
 - Leaflet.js para mapas (sin API key)
 - SweetAlert2 para confirmaciones
 - django-extensions para shell_plus
+
+## Decisiones técnicas y limitaciones conocidas
+
+Decisiones tomadas conscientemente dado el alcance de la prueba (2 horas):
+
+- **Vista `/empresa/` sin autenticación:** para simplificar la demo, el panel
+  de la empresa es público. En producción lo protegería con `@login_required`
+  y un sistema de roles (cliente vs. empresa). El admin de Django sí está protegido.
+- **Validación de solapamiento no atómica:** `hay_solapamiento` consulta y luego
+  guarda. Bajo concurrencia alta, dos asignaciones simultáneas podrían pasar la
+  validación. En producción usaría `select_for_update` dentro de una transacción
+  o una restricción a nivel de base de datos.
+- **Coordenadas opcionales:** si el cliente no marca el mapa, la solicitud se
+  guarda igual usando la dirección como referencia. El mapa solo grafica las que
+  tienen coordenadas.
+- **Duración de la visita estimada por m²** (1–3 h): simplificación para poder
+  calcular el solapamiento sin pedirle al usuario una hora de término.
+- **Sin paginación** en la vista empresa: suficiente para el volumen de la prueba.

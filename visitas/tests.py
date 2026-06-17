@@ -1,8 +1,10 @@
 from datetime import timedelta
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
 from .models import Jardinero, SolicitudVisita
+from .forms import AsignarJardineroForm
 from .utils import hay_solapamiento
 
 
@@ -97,3 +99,29 @@ class SolapamientoTest(TestCase):
             estado="asignada",
         )
         self.assertFalse(hay_solapamiento(segunda))
+
+
+class InvarianteEstadoTest(TestCase):
+    """Una solicitud asignada/confirmada nunca debe quedar sin jardinero."""
+
+    def setUp(self):
+        self.futuro = timezone.now() + timedelta(days=1)
+
+    def test_clean_rechaza_asignada_sin_jardinero(self):
+        solicitud = SolicitudVisita(
+            nombre_cliente="Cliente",
+            direccion="Calle 1",
+            tipo_servicio="poda",
+            metros_cuadrados=50,
+            disponibilidad=self.futuro,
+            estado="asignada",
+            jardinero=None,
+        )
+        with self.assertRaises(ValidationError):
+            solicitud.clean()
+
+    def test_form_asignar_requiere_jardinero(self):
+        """El formulario de asignación es inválido si falta el jardinero."""
+        form = AsignarJardineroForm(data={"fecha_agendada": self.futuro.strftime("%Y-%m-%dT%H:%M")})
+        self.assertFalse(form.is_valid())
+        self.assertIn("jardinero", form.errors)

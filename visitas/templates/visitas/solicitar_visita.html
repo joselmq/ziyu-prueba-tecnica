@@ -78,6 +78,17 @@
 
     let marcador = null;
 
+    // Si el formulario volvió con un error de validación y ya había una
+    // ubicación marcada, la redibujamos para no perder la selección.
+    const latPrevia = document.getElementById('id_latitud').value;
+    const lngPrevia = document.getElementById('id_longitud').value;
+    if (latPrevia && lngPrevia) {
+        const punto = [parseFloat(latPrevia), parseFloat(lngPrevia)];
+        marcador = L.marker(punto).addTo(mapa);
+        mapa.setView(punto, 15);
+        document.getElementById('coords-display').textContent = `Lat: ${latPrevia}, Lng: ${lngPrevia}`;
+    }
+
     mapa.on('click', function(e) {
         const lat = e.latlng.lat.toFixed(6);
         const lng = e.latlng.lng.toFixed(6);
