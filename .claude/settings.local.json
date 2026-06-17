@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m venv venv)",
+      "Bash(venv\\\\Scripts\\\\pip install *)",
+      "Bash(venv\\\\Scripts\\\\django-admin startproject *)",
+      "Bash(venv\\\\Scripts\\\\python manage.py startapp visitas)",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\joselmq\\\\Documents\\\\Desafio_entrevista\\\\ziyu\\\\visitas\\\\templates\\\\visitas\")"
+    ]
+  }
+}
