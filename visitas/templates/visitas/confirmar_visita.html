@@ -1,0 +1,95 @@
+{% extends "visitas/base.html" %}
+
+{% block title %}Confirmar visita — ZiYU Jardinería{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">🌿 Confirmación de visita</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Hola, <strong>{{ solicitud.nombre_cliente }}</strong>. Estos son los detalles de tu visita:</p>
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Dirección</span>
+                        <span>{{ solicitud.direccion }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Servicio</span>
+                        <span>{{ solicitud.get_tipo_servicio_display }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Jardinero asignado</span>
+                        <span>
+                            {% if solicitud.jardinero %}
+                                {{ solicitud.jardinero }}
+                            {% else %}
+                                <em class="text-warning">Aún no asignado</em>
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Fecha y hora</span>
+                        <span>
+                            {% if solicitud.fecha_agendada %}
+                                {{ solicitud.fecha_agendada|date:"d/m/Y H:i" }}
+                            {% else %}
+                                <em class="text-warning">Por confirmar</em>
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Estado</span>
+                        <span class="badge badge-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+                    </li>
+                </ul>
+
+                {% if solicitud.estado == "asignada" %}
+                    <button id="btn-confirmar" class="btn btn-success w-100">Confirmar mi cita</button>
+                    <form method="post" id="form-confirmar" class="d-none">
+                        {% csrf_token %}
+                    </form>
+                {% elif solicitud.estado == "confirmada" %}
+                    <div class="alert alert-success text-center mb-0">
+                        ✅ ¡Tu cita ya está confirmada! Te esperamos.
+                    </div>
+                {% elif solicitud.estado == "pendiente" %}
+                    <div class="alert alert-warning text-center mb-0">
+                        ⏳ Tu solicitud está pendiente. Aún no se ha asignado un jardinero.
+                    </div>
+                {% elif solicitud.estado == "cancelada" %}
+                    <div class="alert alert-danger text-center mb-0">
+                        ❌ Esta visita fue cancelada. Contáctanos para reagendar.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if solicitud.estado == "asignada" %}
+<script>
+document.getElementById('btn-confirmar').addEventListener('click', function() {
+    Swal.fire({
+        title: '¿Confirmar visita?',
+        text: 'Se agendará la visita para el {{ solicitud.fecha_agendada|date:"d/m/Y H:i" }} con {{ solicitud.jardinero }}.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#198754',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Sí, confirmar',
+        cancelButtonText: 'Cancelar',
+    }).then(function(result) {
+        if (result.isConfirmed) {
+            document.getElementById('form-confirmar').submit();
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

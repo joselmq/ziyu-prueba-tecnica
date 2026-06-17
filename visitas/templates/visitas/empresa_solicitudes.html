@@ -1,0 +1,100 @@
+{% extends "visitas/base.html" %}
+
+{% block title %}Panel Empresa — ZiYU Jardinería{% endblock %}
+
+{% block extra_css %}
+<style>
+    #mapa-empresa { height: 400px; border-radius: 8px; border: 1px solid #ced4da; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Panel de la empresa</h4>
+
+<!-- Mapa con todas las ubicaciones -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">🗺️ Mapa de visitas</div>
+    <div class="card-body p-0">
+        <div id="mapa-empresa"></div>
+    </div>
+</div>
+
+<!-- Tabla de solicitudes -->
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>📋 Solicitudes ({{ solicitudes|length }})</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Dirección</th>
+                    <th>Servicio</th>
+                    <th>m²</th>
+                    <th>Disponibilidad</th>
+                    <th>Jardinero</th>
+                    <th>Agendada</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in solicitudes %}
+                <tr>
+                    <td>{{ s.id }}</td>
+                    <td>{{ s.nombre_cliente }}</td>
+                    <td>{{ s.direccion }}</td>
+                    <td>{{ s.get_tipo_servicio_display }}</td>
+                    <td>{{ s.metros_cuadrados }}</td>
+                    <td>{{ s.disponibilidad|date:"d/m/Y H:i" }}</td>
+                    <td>{{ s.jardinero|default:"—" }}</td>
+                    <td>{{ s.fecha_agendada|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>
+                        <span class="badge badge-{{ s.estado }}">{{ s.get_estado_display }}</span>
+                    </td>
+                    <td>
+                        {% if s.estado == "pendiente" or s.estado == "asignada" %}
+                            <a href="{% url 'asignar_jardinero' s.pk %}" class="btn btn-sm btn-outline-primary">Asignar</a>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No hay solicitudes todavía.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const puntos = {{ puntos_mapa|safe }};
+
+    const mapa = L.map('mapa-empresa').setView([-33.45, -70.65], 11);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(mapa);
+
+    puntos.forEach(function(p) {
+        L.marker([p.lat, p.lng])
+            .addTo(mapa)
+            .bindPopup(`<strong>${p.cliente}</strong><br>${p.direccion}<br><em>${p.estado}</em>`);
+    });
+
+    // Si hay puntos, centrar el mapa en ellos
+    if (puntos.length > 0) {
+        const grupo = L.featureGroup(
+            puntos.map(p => L.marker([p.lat, p.lng]))
+        );
+        mapa.fitBounds(grupo.getBounds().pad(0.2));
+    }
+</script>
+{% endblock %}

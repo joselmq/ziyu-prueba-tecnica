@@ -1,0 +1,66 @@
+{% extends "visitas/base.html" %}
+
+{% block title %}Asignar jardinero — ZiYU Jardinería{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Asignar jardinero</h5>
+            </div>
+            <div class="card-body">
+                <!-- Resumen de la solicitud -->
+                <div class="alert alert-light border mb-4">
+                    <strong>{{ solicitud.nombre_cliente }}</strong><br>
+                    <span class="text-muted">{{ solicitud.direccion }}</span><br>
+                    Servicio: {{ solicitud.get_tipo_servicio_display }} · {{ solicitud.metros_cuadrados }} m²<br>
+                    Disponibilidad del cliente: {{ solicitud.disponibilidad|date:"d/m/Y H:i" }}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Jardinero</label>
+                        {{ form.jardinero }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Fecha y hora agendada</label>
+                        {{ form.fecha_agendada }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Guardar asignación</button>
+                        <a href="{% url 'empresa_solicitudes' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Link de confirmación para compartir con el cliente -->
+        {% if solicitud.estado == "asignada" %}
+        <div class="card shadow-sm mt-3 border-success">
+            <div class="card-body">
+                <p class="mb-1 fw-semibold">Link de confirmación para el cliente:</p>
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-sm"
+                           value="{{ request.scheme }}://{{ request.get_host }}{% url 'confirmar_visita' solicitud.token_confirmacion %}"
+                           id="link-confirmacion" readonly>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="copiarLink()">Copiar</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copiarLink() {
+    const input = document.getElementById('link-confirmacion');
+    input.select();
+    document.execCommand('copy');
+    Swal.fire({ icon: 'success', title: '¡Copiado!', timer: 1500, showConfirmButton: false });
+}
+</script>
+{% endblock %}

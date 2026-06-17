@@ -1,0 +1,98 @@
+{% extends "visitas/base.html" %}
+
+{% block title %}Solicitar visita — ZiYU Jardinería{% endblock %}
+
+{% block extra_css %}
+<style>
+    #mapa-cliente { height: 350px; border-radius: 8px; border: 1px solid #ced4da; }
+    .mapa-hint { font-size: 0.85rem; color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">🌿 Solicitar visita de jardinería</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="form-solicitud">
+                    {% csrf_token %}
+                    {{ form.latitud }}
+                    {{ form.longitud }}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.nombre_cliente.label }}</label>
+                        {{ form.nombre_cliente }}
+                        {% if form.nombre_cliente.errors %}
+                            <div class="text-danger small">{{ form.nombre_cliente.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.direccion.label }}</label>
+                        {{ form.direccion }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.tipo_servicio.label }}</label>
+                        {{ form.tipo_servicio }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">{{ form.metros_cuadrados.label }}</label>
+                            {{ form.metros_cuadrados }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">{{ form.disponibilidad.label }}</label>
+                            {{ form.disponibilidad }}
+                        </div>
+                    </div>
+
+                    <!-- Mapa para marcar la ubicación -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ubicación del jardín</label>
+                        <p class="mapa-hint">Haz clic en el mapa para marcar la dirección exacta.</p>
+                        <div id="mapa-cliente"></div>
+                        <div id="coords-display" class="mapa-hint mt-1"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Enviar solicitud</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mapa centrado en Santiago de Chile por defecto
+    const mapa = L.map('mapa-cliente').setView([-33.45, -70.65], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(mapa);
+
+    let marcador = null;
+
+    mapa.on('click', function(e) {
+        const lat = e.latlng.lat.toFixed(6);
+        const lng = e.latlng.lng.toFixed(6);
+
+        // Actualizar los campos ocultos del formulario
+        document.getElementById('id_latitud').value = lat;
+        document.getElementById('id_longitud').value = lng;
+        document.getElementById('coords-display').textContent = `Lat: ${lat}, Lng: ${lng}`;
+
+        // Mover el marcador al punto clicado
+        if (marcador) {
+            marcador.setLatLng(e.latlng);
+        } else {
+            marcador = L.marker(e.latlng).addTo(mapa);
+        }
+    });
+</script>
+{% endblock %}
